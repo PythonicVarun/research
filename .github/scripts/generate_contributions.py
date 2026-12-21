@@ -61,7 +61,9 @@ def fetch_branches(owner: str, repo: str, token: str | None) -> List[str]:
                 return ["main", "master"]
             break
 
-    return list(set(branches))[:15]
+    # Sorted, not list(set(...)): set order changes between runs (string hashes are salted), which
+    # reshuffled contributions.json every night and could pick a different 15 branches each time.
+    return sorted(set(branches))[:15]
 
 
 def fetch_commits_page(
@@ -137,6 +139,28 @@ def fetch_all_commits(
 
         page += 1
     return all_commits
+
+
+def is_unchanged(
+    output_file: Path,
+    contributions: Dict[str, int],
+    repository_commits: Dict[str, int],
+) -> bool:
+    """
+    True when the existing file already holds these numbers. updated_at is left out of the
+    comparison: rewriting it alone would make a commit and a redeploy every night for nothing.
+    """
+    if not output_file.exists():
+        return False
+    try:
+        previous: Dict[str, Any] = json.loads(output_file.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        print(f"Existing {output_file.name} is not valid JSON, rewriting it: {e}")
+        return False
+    return (
+        previous.get("contributions") == contributions
+        and previous.get("repository_commits") == repository_commits
+    )
 
 
 def main() -> None:
@@ -245,6 +269,14 @@ def main() -> None:
                 repository_commits[github_url] = len(target_commits[target])
         except ValueError:
             continue
+
+    # Fixed key order, so the file only differs when the numbers do.
+    contributions = dict(sorted(contributions.items(), reverse=True))
+    repository_commits = dict(sorted(repository_commits.items()))
+
+    if is_unchanged(output_file, contributions, repository_commits):
+        print(f"No changes in contributions data, leaving {output_file} as is")
+        return
 
     output_data = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
