@@ -1,6 +1,23 @@
 [
     {
         "status": "published",
+        "icon": "📌",
+        "title": "Bookmarklet Widgets",
+        "desc": "Always-on-top status widgets for Gmail, NSE, Gemini, ChatGPT and Claude, opened with one bookmark click. No extension, no server: each widget reads the site you are logged into through its own frontend APIs and floats in a Picture-in-Picture window across tabs and apps.",
+        "tags": [
+            "Bookmarklets",
+            "Document-PiP",
+            "Reverse-Engineering",
+            "Browser-Runtime",
+            "JavaScript",
+            "esbuild"
+        ],
+        "date": "2026-12-21",
+        "url": "https://pythonicvarun.github.io/bookmarklet-widgets-poc/",
+        "github": "https://github.com/PythonicVarun/bookmarklet-widgets-poc"
+    },
+    {
+        "status": "published",
         "icon": "💣",
         "title": "LLM Minesweeper Benchmark",
         "desc": "Can Gemini 2.0 Flash play Minesweeper on a real Android device via ADB and uiautomator2? Step-by-step game replays with findings on vision-driven mobile automation.",
